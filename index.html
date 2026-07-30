@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav>
+        <h2>AI Studio</h2>
+        <ul>
+            <li>Home</li>
+            <li>Features</li>
+            <li>Pricing</li>
+            <li>Contact</li>
+        </ul>
+        <button>Get Started</button>
+    </nav>
+<section class="hero">
+    <div class="blur blur1"></div>
+    <div class="blur blur2"></div>
+    <div class="left">
+        <h1>The Future<br>
+            of AI Editing<br
+            >Starts Here</h1>
+        <p> No prompts. No experience. just upload and click</p>
+        <div class="buttons">
+<button class="primary"> Start free</button>
+<button class="secondary">Watch Demo</button>
+        </div>
+    </div>
+    <div class="right">
+<div class="glass-card">
+<div class="card-header">
+    <h3>AI Studio</h3>
+    <span class="online"></span>
+</div>
+<div class="upload-area">
+
+    <div class="upload-content">
+
+        <div class="upload-icon">⬆️</div>
+
+        <h2>Drop Image or Video</h2>
+
+        <p>PNG . JPG . MP4 . MOV</p>
+
+        <div class="media-tabs">
+            <button class="image-btn">Image</button>
+            <button class="video-btn">Video</button>
+
+            <input type="file" id="imageInput" accept="image/*" hidden>
+            <input type="file" id="videoInput" accept="video/*" hidden>
+
+            <p id="fileName"></p>
+        </div>
+
+    </div>
+
+    <div class="preview-box">
+
+    <div class="preview-wrapper">
+
+        <img id="previewImage" style="display:none;">
+
+        <video id="previewVideo" controls style="display:none;"></video>
+
+        <div id="removeFile" class="remove-btn" style="display: none;">✕</div>
+    </div>
+    <div class="compare-box" style="display: none;">
+        <img id="beforeImage" class="compare-img">
+        <div class="after-wrapper">
+            <img id="afterImage" class="compare-img">
+        </div>
+        <input type="range"
+        id="compareSlider"
+        min="0"
+        max="100"
+        value="50">
+    </div>
+
+</div>
+
+
+
+</div>
+<div class="tool-box">
+    <div class="tool-header">
+        <span>AI Tools</span>
+        <div class="menu-btn">&#9776;</div>
+    </div>
+    <div class="tool-menu">
+    <button>Image</button>
+    <button>Video</button>
+    <button>Enhance</button>
+    <button>Remove BG</button>
+    <button>Remove Object</button>
+    <button>Remove Text</button>
+    <button>Colorize</button>
+     <button>Upscale</button>
+      <button>Face</button>
+       <button>Crop</button>
+       </div>
+</div>
+<div class="prompt-box">
+    <label> Instructions</label>
+    <textarea placeholder="Describe what you want to remove or edit...!"></textarea>
+</div>
+<div class="loading-box">
+    <div class="loader"></div>
+    <p id="loadingText">Generating...</p>
+</div>
+<button class="generate" disabled>Generate AI</button>
+</div>
+ </div>
+
+</section>
+
+
+
+
+
+
+<script>
+const menuBtn = document.querySelector(".menu-btn");
+const toolMenu = document.querySelector(".tool-menu");
+const uploadContent = document.querySelector(".upload-content");
+const removeFile = document.getElementById("removeFile");
+const compareBox = document.querySelector(".compare-box");
+
+const beforeImage = document.getElementById("beforeImage");
+
+const afterImage = document.getElementById("afterImage");
+
+const compareSlider = document.getElementById("compareSlider");
+
+const afterWrapper = document.querySelector(".after-wrapper");
+const generateBtn = document.querySelector(".generate");
+
+const loadingBox = document.querySelector(".loading-box");
+const imageBtn = document.querySelector(".image-btn");
+const videoBtn = document.querySelector(".video-btn");
+menuBtn.onclick = function(){
+
+    if(toolMenu.style.display=="flex"){
+
+        toolMenu.style.display="none";
+
+    }else{
+
+        toolMenu.style.display="flex";
+
+    }
+
+}
+
+const imageInput = document.getElementById("imageInput");
+const videoInput = document.getElementById("videoInput");
+
+const fileName = document.getElementById("fileName");
+const previewImage = document.getElementById("previewImage");
+const previewVideo = document.getElementById("previewVideo");
+const previewBox = document.querySelector(".preview-box");
+const toolButtons = document.querySelectorAll(".tool-menu button");
+let selectedTool = "";
+toolButtons.forEach(button => {
+
+    button.onclick = () => {
+
+        selectedTool = button.textContent;
+
+        console.log(selectedTool);
+
+    };
+
+});
+
+
+
+
+
+imageBtn.onclick = () => {
+    imageInput.click();
+}
+
+videoBtn.onclick = () => {
+    videoInput.click();
+}
+
+imageInput.onchange = () => {
+
+    if(imageInput.files.length > 0){
+
+        const file = imageInput.files[0];
+
+        fileName.textContent = file.name;
+
+        previewImage.src = URL.createObjectURL(file);
+        beforeImage.src = URL.createObjectURL(file);
+
+        afterImage.src = URL.createObjectURL(file);
+        previewImage.style.display = "block";
+
+        previewVideo.style.display = "none";
+        previewBox.style.display = "flex";
+        uploadContent.style.display = "none";
+        removeFile.style.display = "flex";
+        generateBtn.disabled = false
+        
+    }
+
+}
+
+
+videoInput.onchange = () => {
+
+    if(videoInput.files.length > 0){
+
+        const file = videoInput.files[0];
+
+        fileName.textContent = file.name;
+
+        previewVideo.src = URL.createObjectURL(file);
+        previewVideo.style.display = "block";
+
+        previewImage.style.display = "none";
+          previewBox.style.display = "flex";
+          uploadContent.style.display = "none";
+          removeFile.style.display = "flex";
+          generateBtn.disabled = false
+          
+    }
+
+}
+
+generateBtn.onclick = async () => {
+
+    loadingBox.style.display = "flex";
+    generateBtn.disabled = true;
+    generateBtn.textContent = "Generating...";
+
+    if (selectedTool === "") {
+        alert("Please select an AI Tool");
+        loadingBox.style.display = "none";
+        generateBtn.disabled = false;
+        generateBtn.textContent = "Generate AI";
+        return;
+    }
+
+    if (selectedTool === "Enhance") {
+        afterImage.src = previewImage.src;
+    }
+
+    if (selectedTool === "Remove BG") {
+
+        const formData = new FormData();
+        formData.append("image", imageInput.files[0]);
+
+        const response = await fetch("/remove-bg", {
+            method: "POST",
+            body: formData
+        });
+
+        const blob = await response.blob();
+        afterImage.src = URL.createObjectURL(blob);
+    }
+
+    if (selectedTool === "Remove Text") {
+        afterImage.src = previewImage.src;
+    }
+
+    if (selectedTool === "Upscale") {
+        afterImage.src = previewImage.src;
+    }
+
+    if (selectedTool === "Colorize") {
+        afterImage.src = previewImage.src;
+    }
+
+    compareBox.style.display = "block";
+
+    loadingBox.style.display = "none";
+    generateBtn.disabled = false;
+    generateBtn.textContent = "Generate AI";
+}
+
+
+removeFile.onclick = () => {
+
+    imageInput.value = "";
+    videoInput.value = "";
+
+    previewImage.src = "";
+    previewVideo.src = "";
+
+    previewImage.style.display = "none";
+    previewVideo.style.display = "none";
+
+    previewBox.style.display = "none";
+
+    uploadContent.style.display = "block";
+
+    fileName.textContent = "";
+
+    removeFile.style.display = "none";
+
+      generateBtn.disabled = true;  
+
+}
+compareSlider.oninput = function(){
+
+    afterWrapper.style.width = this.value + "%";
+
+}
+
+
+</script>
+
+</body>
+</html>
